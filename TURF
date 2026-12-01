@@ -1,0 +1,26 @@
+name: Build APK depuis ZIP
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Decompresser le projet
+        run: unzip -q ./*.zip -d projet
+      - name: Installer Gradle
+        run: |
+          wget -q https://services.gradle.org/distributions/gradle-8.11.1-bin.zip
+          unzip -q gradle-8.11.1-bin.zip -d "$HOME/gradle"
+          echo "$HOME/gradle/gradle-8.11.1/bin" >> "$GITHUB_PATH"
+      - name: Compiler
+        working-directory: projet
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: APK-Turf
+          path: projet/app/build/outputs/apk/debug/app-debug.apk
